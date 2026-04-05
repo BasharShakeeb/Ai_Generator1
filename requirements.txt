@@ -1,0 +1,18 @@
+# ═══════════════════════════════════════════
+# WebCraft AI — Dependencies
+# ═══════════════════════════════════════════
+
+# Core Framework
+flask==3.1.0
+flask-cors==5.0.1
+python-dotenv==1.1.0
+
+# AI / ML
+requests==2.32.3
+langdetect==1.0.9
+
+# Templates
+jinja2==3.1.6
+
+# Utilities
+structlog==25.1.0

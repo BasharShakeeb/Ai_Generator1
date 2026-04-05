@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="{{ schema.meta.lang }}" dir="{{ schema.meta.direction }}">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ schema.meta.title }}</title>
+  <meta name="description" content="{{ schema.meta.seo.description }}"/>
+  <meta name="keywords" content="{{ schema.meta.seo.keywords | join(', ') }}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family={{ schema.meta.font_primary | replace(' ', '+') }}:wght@300;400;500;600;700&family={{ schema.meta.font_secondary | replace(' ', '+') }}:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="logo">{{ schema.meta.title }}</div>
+  <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+  <ul class="nav-links">
+    {% for link in schema.components.navbar.links %}
+    <li><a href="#{{ link }}">{{ link | capitalize }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+
+<!-- Sections -->
+{% for section in schema.pages[0].sections %}
+
+  {# ══════════════ HERO ══════════════ #}
+  {% if section.type == "hero" %}
+  <section id="home" class="hero">
+    {% if section.content.image_url %}
+    <div class="hero-bg" style="background-image: url('{{ section.content.image_url }}'); background-size:cover; background-position:center; position:absolute; inset:0; opacity:0.3;"></div>
+    {% endif %}
+    <div class="hero-content">
+      <h1>{{ section.content.headline | default('Welcome to ' + schema.meta.title) }}</h1>
+      <p>{{ section.content.subheadline | default('Your vision, brought to life.') }}</p>
+      {% if section.content.cta_button %}
+      <a href="{{ section.content.cta_button.href }}" class="btn-primary">
+        {{ section.content.cta_button.text }}
+      </a>
+      {% else %}
+      <a href="#contact" class="btn-primary">Get Started</a>
+      {% endif %}
+    </div>
+  </section>
+
+  {# ══════════════ ABOUT ══════════════ #}
+  {% elif section.type == "about" %}
+  <section id="about" class="about-section">
+    <h2>{{ section.content.title | default('About Us') }}</h2>
+    <p class="section-text">{{ section.content.description | default('We are passionate about what we do.') }}</p>
+  </section>
+
+  {# ══════════════ FEATURES / HOW IT WORKS ══════════════ #}
+  {% elif section.type in ["features", "how_it_works"] %}
+  <section id="{{ section.type }}">
+    <h2>{{ section.content.title | default(section.type | replace('_', ' ') | title) }}</h2>
+    <div class="grid-3">
+      {% for feat in section.content.get('items', []) %}
+      <div class="card">
+        {% if feat.icon %}<div class="card-icon">{{ feat.icon }}</div>{% endif %}
+        <h3>{{ feat.name | default(feat.title | default('Feature')) }}</h3>
+        <p>{{ feat.description | default('') }}</p>
+      </div>
+      {% else %}
+      {# Fallback when no items generated #}
+      <div class="card"><h3>{{ section.content.title | default('Feature 1') }}</h3><p>{{ section.content.description | default('') }}</p></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ══════════════ ITEMS GRIDS (menu, cars, products, courses, etc.) ══════════════ #}
+  {% elif section.type in ["menu_grid", "featured_products", "courses_grid", "listings_grid",
+                            "programs_grid", "destinations_grid", "featured_cars",
+                            "inventory_grid", "packages", "projects_grid"] %}
+  <section id="{{ section.type.split('_')[0] }}">
+    <h2>{{ section.content.title | default(section.type | replace('_', ' ') | title) }}</h2>
+    <div class="grid-3">
+      {% for item in section.content.get('items', []) %}
+      <div class="card">
+        {% if item.image_url %}
+        <img src="{{ item.image_url }}" alt="{{ item.name | default('') }}" style="width:100%; height:200px; object-fit:cover; border-radius:8px; margin-bottom:1rem;"/>
+        {% elif section.content.image_url and loop.first %}
+        <img src="{{ section.content.image_url }}" alt="{{ item.name | default('') }}" style="width:100%; height:200px; object-fit:cover; border-radius:8px; margin-bottom:1rem;"/>
+        {% else %}
+        <div style="width:100%; height:160px; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); border-radius:8px; margin-bottom:1rem; display:flex; align-items:center; justify-content:center; opacity:0.7;">
+          <span style="font-size:3rem; opacity:0.6;">
+            {% if section.type == "featured_cars" or section.type == "inventory_grid" %}🚗
+            {% elif section.type == "menu_grid" %}🍽️
+            {% elif section.type == "featured_products" %}🛍️
+            {% elif section.type == "courses_grid" %}📚
+            {% elif section.type == "destinations_grid" or section.type == "packages" %}✈️
+            {% elif section.type == "programs_grid" %}💪
+            {% elif section.type == "projects_grid" or section.type == "listings_grid" %}🏠
+            {% else %}⭐{% endif %}
+          </span>
+        </div>
+        {% endif %}
+        <h3>{{ item.name | default(item.title | default('Item')) }}</h3>
+        <p>{{ item.description | default('') }}</p>
+        {% if item.price %}<span class="price" style="font-size:1.25rem; font-weight:700; color:var(--color-secondary);">{{ item.price }}</span>{% endif %}
+        {% if item.category %}<span style="font-size:0.8rem; background:var(--color-primary); color:white; padding:0.2rem 0.7rem; border-radius:20px;">{{ item.category }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ══════════════ SERVICES GRID ══════════════ #}
+  {% elif section.type == "services_grid" %}
+  <section id="services">
+    <h2>{{ section.content.title | default('Our Services') }}</h2>
+    <div class="grid-3">
+      {% for svc in section.content.get('items', []) %}
+      <div class="card">
+        <h3>{{ svc.name | default(svc.title | default('Service')) }}</h3>
+        <p>{{ svc.description | default('') }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ══════════════ TEAM (doctors, trainers, instructors) ══════════════ #}
+  {% elif section.type in ["doctors_team", "trainers", "instructors"] %}
+  <section id="team">
+    <h2>{{ section.content.title | default('Our Team') }}</h2>
+    <div class="grid-3">
+      {% for member in section.content.get('items', [{'name': 'Team Member', 'role': 'Specialist', 'description': ''}]) %}
+      <div class="card" style="text-align:center;">
+        <div style="width:90px; height:90px; border-radius:50%; background:linear-gradient(135deg,var(--color-primary),var(--color-secondary)); margin:0 auto 1rem; display:flex; align-items:center; justify-content:center; font-size:2rem;">👤</div>
+        <h3>{{ member.name | default('Team Member') }}</h3>
+        <p style="color:var(--color-secondary); font-weight:600;">{{ member.role | default(member.specialty | default('Specialist')) }}</p>
+        <p>{{ member.description | default('') }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ══════════════ TESTIMONIALS / REVIEWS ══════════════ #}
+  {% elif section.type in ["testimonials", "reviews"] %}
+  <section id="testimonials">
+    <h2>{{ section.content.title | default('What Our Clients Say') }}</h2>
+    <div class="grid-3">
+      {% for rev in section.content.get('items', [
+          {'quote': 'Excellent service!', 'author': 'Client A', 'role': 'Customer'},
+          {'quote': 'Highly recommended.', 'author': 'Client B', 'role': 'Customer'},
+          {'quote': 'Will come back again!', 'author': 'Client C', 'role': 'Customer'}
+      ]) %}
+      <div class="card" style="position:relative; padding-top:2.5rem;">
+        <span style="position:absolute; top:1rem; left:1.5rem; font-size:3rem; color:var(--color-secondary); opacity:0.3; line-height:1;">"</span>
+        <p style="font-style:italic;">{{ rev.quote }}</p>
+        <strong style="display:block; margin-top:1rem; color:var(--color-primary);">— {{ rev.author }}</strong>
+        {% if rev.role %}<small style="color:var(--color-text-light);">{{ rev.role }}</small>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ══════════════ GALLERY / PORTFOLIO ══════════════ #}
+  {% elif section.type in ["gallery", "portfolio_gallery"] %}
+  <section id="gallery">
+    <h2>{{ section.content.title | default('Gallery') }}</h2>
+    <div class="grid-3" style="gap:1rem;">
+      {% for img in section.content.get('items', range(6)) %}
+      {% if img.image_url %}
+      <div style="border-radius:var(--border-radius); overflow:hidden; min-height:220px;">
+        <img src="{{ img.image_url }}" alt="{{ img.alt_text | default('') }}" style="width:100%; height:220px; object-fit:cover;"/>
+        {% if img.caption %}<p style="text-align:center; padding:0.5rem; font-size:0.9rem;">{{ img.caption }}</p>{% endif %}
+      </div>
+      {% else %}
+      <div style="min-height:220px; background: linear-gradient({% if loop.index % 3 == 0 %}135deg{% elif loop.index % 3 == 1 %}225deg{% else %}315deg{% endif %}, var(--color-primary), var(--color-secondary)); border-radius:var(--border-radius); display:flex; align-items:center; justify-content:center; font-size:0.9rem; color:white; opacity:0.85;">
+        {% if img.caption %}{{ img.caption }}{% endif %}
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ══════════════ PRICING ══════════════ #}
+  {% elif section.type in ["pricing", "pricing_table"] %}
+  <section id="pricing">
+    <h2>{{ section.content.title | default('Pricing') }}</h2>
+    <div class="grid-3">
+      {% for plan in section.content.get('plans', [
+          {'name': 'Basic', 'price': '$29/mo', 'description': 'Perfect for getting started', 'features': [], 'highlighted': false},
+          {'name': 'Pro', 'price': '$79/mo', 'description': 'Best value', 'features': [], 'highlighted': true},
+          {'name': 'Enterprise', 'price': '$199/mo', 'description': 'For large teams', 'features': [], 'highlighted': false}
+      ]) %}
+      <div class="card" style="text-align:center; {% if plan.highlighted %}border: 2px solid var(--color-secondary); transform: scale(1.03);{% endif %}">
+        {% if plan.highlighted %}<span style="background:var(--color-secondary); color:white; font-size:0.75rem; padding:0.2rem 0.8rem; border-radius:20px;">Most Popular</span>{% endif %}
+        <h3 style="margin-top:0.75rem;">{{ plan.name }}</h3>
+        <p style="font-size:2.2rem; font-weight:700; color:var(--color-secondary); margin:0.5rem 0;">{{ plan.price }}</p>
+        <p style="color:var(--color-text-light); margin-bottom:1rem;">{{ plan.description }}</p>
+        {% if plan.features %}
+        <ul style="list-style:none; margin-bottom:1.5rem; text-align:left;">
+          {% for feat in plan.features %}
+          <li style="padding:0.3rem 0;">✓ {{ feat }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        <a href="#contact" class="btn-primary">Choose Plan</a>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ══════════════ STATS COUNTER ══════════════ #}
+  {% elif section.type == "stats_counter" %}
+  <section id="stats" style="background: var(--color-primary); color: var(--color-white); text-align:center;">
+    <div class="grid-4">
+      {% for stat in section.content.get('stats', [
+          {'value': '500+', 'label': 'Clients'},
+          {'value': '1200+', 'label': 'Projects'},
+          {'value': '50+', 'label': 'Team'},
+          {'value': '98%', 'label': 'Satisfaction'}
+      ]) %}
+      <div style="padding:1rem;">
+        <h2 style="font-size:3rem; color:var(--color-secondary); margin-bottom:0.5rem;">{{ stat.value }}</h2>
+        <p style="opacity:0.85;">{{ stat.label }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ══════════════ BOOKING / CONTACT FORM ══════════════ #}
+  {% elif section.type in ["booking_form", "contact_form", "agent_contact"] %}
+  <section id="{{ 'booking' if section.type == 'booking_form' else 'contact' }}" class="form-section">
+    <h2>{{ section.content.title | default('Book Now' if section.type == 'booking_form' else 'Contact Us') }}</h2>
+    {% if section.content.subtitle %}<p style="text-align:center; color:var(--color-text-light); margin-bottom:2rem;">{{ section.content.subtitle }}</p>{% endif %}
+    <form class="site-form" onsubmit="handleBooking(event)" style="max-width:600px; margin:0 auto;">
+      {% set form_fields = section.content.get('fields', ['name', 'email', 'phone', 'message']) %}
+      {% for field in form_fields %}
+      <div class="form-group">
+        <label for="{{ field }}">{{ field | capitalize }}</label>
+        {% if field in ['message', 'notes'] %}
+        <textarea id="{{ field }}" name="{{ field }}" rows="4" required></textarea>
+        {% elif field == 'date' %}
+        <input type="date" id="{{ field }}" name="{{ field }}" required/>
+        {% elif field == 'email' %}
+        <input type="email" id="{{ field }}" name="{{ field }}" required/>
+        {% elif field == 'phone' %}
+        <input type="tel" id="{{ field }}" name="{{ field }}" required/>
+        {% elif field == 'time' %}
+        <input type="time" id="{{ field }}" name="{{ field }}" required/>
+        {% elif field in ['guests', 'seats', 'people'] %}
+        <input type="number" id="{{ field }}" name="{{ field }}" min="1" max="20" required/>
+        {% else %}
+        <input type="text" id="{{ field }}" name="{{ field }}" required/>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn-primary" style="width:100%;">
+        {{ section.content.button_text | default('Confirm Booking' if section.type == 'booking_form' else 'Send Message') }}
+      </button>
+    </form>
+  </section>
+
+  {# ══════════════ CTA / NEWSLETTER / DEALS ══════════════ #}
+  {% elif section.type in ["cta", "newsletter", "deals_banner"] %}
+  <section id="cta" style="background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); color: var(--color-white); text-align:center; padding: 5rem 5%;">
+    <h2 style="color: var(--color-white);">{{ section.content.headline | default('Ready to Get Started?') }}</h2>
+    <p style="max-width:600px; margin:1rem auto 2rem; opacity:0.9;">{{ section.content.subtext | default('Join thousands of satisfied customers today.') }}</p>
+    <a href="{{ section.content.button_href | default('#contact') }}" class="btn-primary" style="background: var(--color-white); color: var(--color-primary);">
+      {{ section.content.button_text | default('Get Started Now') }}
+    </a>
+  </section>
+
+  {# ══════════════ SEARCH BAR / FILTER ══════════════ #}
+  {% elif section.type in ["search_bar", "search_filter"] %}
+  <section id="search" style="background: var(--color-bg); padding: 2rem 5%;">
+    <div style="max-width:700px; margin:0 auto; display:flex; gap:1rem;">
+      <input type="text" placeholder="{{ section.content.placeholder | default('Search...') }}" style="flex:1; padding:0.875rem 1.25rem; border:2px solid var(--color-primary); border-radius:8px; font-size:1rem;"/>
+      <button class="btn-primary">{{ section.content.button_text | default('Search') }}</button>
+    </div>
+  </section>
+
+  {# ══════════════ FINANCING ══════════════ #}
+  {% elif section.type == "financing" %}
+  <section id="financing" style="background:var(--color-bg);">
+    <h2>{{ section.content.title | default('Financing Options') }}</h2>
+    <div class="grid-3">
+      {% for opt in section.content.get('options', [
+          {'name': 'Easy Monthly', 'description': 'Flexible payment plans tailored for you.'},
+          {'name': 'Zero Interest', 'description': '0% interest for first 12 months.'},
+          {'name': 'Trade-In', 'description': 'Trade your current vehicle for great value.'}
+      ]) %}
+      <div class="card" style="text-align:center;">
+        <div style="font-size:2.5rem; margin-bottom:0.75rem;">💳</div>
+        <h3>{{ opt.name }}</h3>
+        <p>{{ opt.description }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ══════════════ MAP SECTION ══════════════ #}
+  {% elif section.type == "map_section" %}
+  <section id="map">
+    <h2>{{ section.content.title | default('Find Us') }}</h2>
+    <div style="width:100%; height:350px; background:linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%); border-radius:var(--border-radius); display:flex; align-items:center; justify-content:center; color:white;">
+      <div style="text-align:center;">
+        <div style="font-size:3rem; margin-bottom:1rem;">📍</div>
+        <p style="opacity:0.9;">{{ section.content.address | default('Our Location') }}</p>
+      </div>
+    </div>
+  </section>
+
+  {# ══════════════ FOOTER ══════════════ #}
+  {% elif section.type == "footer" %}
+  <footer id="contact" class="footer">
+    <p style="font-size:1.5rem; font-weight:700; margin-bottom:0.5rem;">{{ schema.meta.title }}</p>
+    <p>{{ section.content.address | default('') }}</p>
+    <div class="social-links">
+      <a href="#">Instagram</a>
+      <a href="#">Twitter</a>
+      <a href="#">Facebook</a>
+    </div>
+    <p class="copyright">{{ section.content.copyright | default('© 2025 ' + schema.meta.title + '. All rights reserved.') }}</p>
+  </footer>
+
+  {# ══════════════ UNKNOWN ══════════════ #}
+  {% else %}
+  <!-- Unknown section type: {{ section.type }} -->
+  <section id="{{ section.section_id }}">
+    <h2>{{ section.content.title | default(section.type | replace('_', ' ') | title) }}</h2>
+    {% if section.content.description %}<p>{{ section.content.description }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+{% endfor %}
+
+<script src="app.js"></script>
+</body>
+</html>

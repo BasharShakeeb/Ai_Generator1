@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebCraft AI - منشئ المواقع الذكي</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text-main: #f8fafc;
+            --text-sec: #94a3b8;
+            --border: #334155;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-sec);
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        textarea {
+            width: 100%;
+            background-color: rgba(15, 23, 42, 0.6);
+            border: 2px solid var(--border);
+            padding: 15px;
+            border-radius: 8px;
+            color: white;
+            font-size: 1.1rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            width: 100%;
+        }
+
+        .btn:hover { background-color: var(--primary-hover); }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { background-color: #475569; cursor: not-allowed; }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Output Section */
+        .result-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .download-btn {
+            display: inline-block;
+            background: linear-gradient(to right, #10b981, #059669);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 15px 0;
+            cursor: pointer;
+            border: none;
+        }
+
+        iframe {
+            width: 100%;
+            height: 500px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            margin-top: 20px;
+        }
+
+        .options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: var(--text-sec);
+            font-size: 0.95rem;
+            user-select: none;
+        }
+
+        .toggle-label input[type="checkbox"] {
+            appearance: none;
+            width: 42px;
+            height: 22px;
+            background: var(--border);
+            border-radius: 20px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+            flex-shrink: 0;
+        }
+
+        .toggle-label input[type="checkbox"]::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 0.3s;
+        }
+
+        .toggle-label input[type="checkbox"]:checked {
+            background: var(--primary);
+        }
+
+        .toggle-label input[type="checkbox"]:checked::after {
+            transform: translateX(20px);
+        }
+
+        .img-warning {
+            font-size: 0.8rem;
+            color: #f59e0b;
+            display: none;
+        }
+
+        .toggle-label input:checked ~ .img-warning {
+            display: block;
+        }
+
+        .steps-log {
+            text-align: left;
+            font-size: 0.85rem;
+            color: var(--text-sec);
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>WebCraft AI 🤖</h1>
+        <p class="subtitle">اكتب فكرة موقعك، والذكاء الاصطناعي سيبرمجه لك في ثوانٍ</p>
+
+        <div class="card">
+            <textarea id="promptInput" placeholder="مثال: أريد بناء موقع لبيع وعرض السيارات الرياضية، أريد معرض للصور ونظام لحجز المواعيد التجريبية..."></textarea>
+            <div class="options-row">
+                <label class="toggle-label" for="imgToggle">
+                    <input type="checkbox" id="imgToggle"/>
+                    🖼️ توليد صور بالذكاء الاصطناعي
+                </label>
+                <small style="color: var(--text-sec); font-size:0.8rem;" id="imgNote"></small>
+            </div>
+            <button class="btn" id="generateBtn" onclick="generateWebsite()">✨ بناء الموقع الآن</button>
+        </div>
+
+        <div class="loading" id="loadingSection">
+            <div class="spinner"></div>
+            <h3 id="loadingText">جاري تحليل الطلب...</h3>
+            <p style="color: var(--text-sec);">قد يستغرق من 30 ثانية إلى دقيقتين حسب التعقيد.</p>
+            <div class="steps-log" id="stepsLog"></div>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div class="result-card">
+                <h2>🎉 تم بناء الموقع بنجاح!</h2>
+                
+                <button onclick="downloadAsZip()" class="download-btn">⬇️ تحميل ملفات الموقع (ZIP)</button>
+                
+                <h3 style="margin-top: 30px; text-align: right;">معاينة الموقع:</h3>
+                <iframe id="previewFrame"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- JSZip for Client-side zipping to make downloading seamless -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+        let currentCode = null;
+
+        async function generateWebsite() {
+            const prompt = document.getElementById('promptInput').value.trim();
+            if (!prompt) return alert('الرجاء كتابة وصف الموقع أولاً!');
+
+            const generateImages = document.getElementById('imgToggle').checked;
+            const btn = document.getElementById('generateBtn');
+            const loading = document.getElementById('loadingSection');
+            const result = document.getElementById('resultSection');
+            const stepsLog = document.getElementById('stepsLog');
+            const loadingText = document.getElementById('loadingText');
+
+            btn.disabled = true;
+            result.style.display = 'none';
+            loading.style.display = 'block';
+            stepsLog.innerHTML = '';
+
+            const steps = [
+                { text: '🔍 تحليل اللغة وفهم الطلب...', delay: 0 },
+                { text: '🎨 اختيار التصميم والألوان...', delay: 4000 },
+                { text: '🏗️ بناء هيكل الموقع...', delay: 8000 },
+                { text: '✍️ توليد المحتوى لجميع الأقسام...', delay: 12000 },
+                ...(generateImages ? [{ text: '🖼️ توليد الصور بالذكاء الاصطناعي...', delay: 20000 }] : []),
+                { text: '💻 كتابة الكود HTML/CSS/JS...', delay: generateImages ? 40000 : 20000 },
+            ];
+
+            const timers = steps.map(s => setTimeout(() => {
+                loadingText.textContent = s.text;
+                stepsLog.innerHTML += `<div>✓ ${s.text}</div>`;
+            }, s.delay));
+
+            try {
+                const response = await fetch('/api/generate/full', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: prompt, generate_images: generateImages })
+                });
+
+                timers.forEach(t => clearTimeout(t));
+
+                const data = await response.json();
+
+                if (response.ok && data.status === 'success') {
+                    currentCode = data.code;
+                    loadingText.textContent = '✅ تم البناء بنجاح!';
+
+                    const previewFrame = document.getElementById('previewFrame');
+                    const previewDoc = previewFrame.contentDocument || previewFrame.contentWindow.document;
+
+                    const fullHTML = currentCode.html.replace(
+                        '</head>',
+                        `<style>${currentCode.css}</style></head>`
+                    ).replace(
+                        '</body>',
+                        `<script>${currentCode.js}<\/script></body>`
+                    );
+
+                    previewDoc.open();
+                    previewDoc.write(fullHTML);
+                    previewDoc.close();
+
+                    loading.style.display = 'none';
+                    result.style.display = 'block';
+                } else {
+                    throw new Error(data.message || 'حدث خطأ في الخادم');
+                }
+            } catch (error) {
+                timers.forEach(t => clearTimeout(t));
+                alert('خطأ: ' + error.message);
+                loading.style.display = 'none';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function downloadAsZip() {
+            if (!currentCode) return;
+            const zip = new JSZip();
+            zip.file("index.html", currentCode.html);
+            zip.file("style.css", currentCode.css);
+            zip.file("app.js", currentCode.js);
+            
+            zip.generateAsync({type:"blob"}).then(function(content) {
+                const url = window.URL.createObjectURL(content);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "webcraft-site.zip";
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            });
+        }
+    </script>
+    <script>
+        // Show time warning when image toggle is enabled
+        document.getElementById('imgToggle').addEventListener('change', function() {
+            const note = document.getElementById('imgNote');
+            note.textContent = this.checked
+                ? '⏱️ سيستغرق وقتاً أطول (1-2 دقيقة)'
+                : '';
+        });
+    </script>
+</body>
+</html>
